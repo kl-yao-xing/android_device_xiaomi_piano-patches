@@ -11,7 +11,6 @@ include $(CLEAR_VARS)
 LOCAL_MODULE := NexusLauncherPiano
 LOCAL_MODULE_TAGS := optional
 LOCAL_SRC_FILES := prebuilt/NexusLauncherPiano.apk
-LOCAL_CERTIFICATE := releasekey
 LOCAL_MODULE_CLASS := APPS
 LOCAL_SYSTEM_EXT_MODULE := true
 LOCAL_OVERRIDES_PACKAGES := NexusLauncherRelease Launcher3 Launcher3QuickStep Trebuchet QuickSearchBox
