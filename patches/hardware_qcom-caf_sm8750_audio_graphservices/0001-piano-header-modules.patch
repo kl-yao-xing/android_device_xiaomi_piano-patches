@@ -1,0 +1,38 @@
+diff --git a/acdb/Android.bp b/acdb/Android.bp
+index 757bebd..23e62af 100644
+--- a/acdb/Android.bp
++++ b/acdb/Android.bp
+@@ -116,3 +116,14 @@ cc_library_shared {
+         "libutils",
+     ],
+ }
++
++cc_library_headers {
++    name: "libats_headers",
++    vendor: true,
++    export_include_dirs: [
++        "ats/adie/common/api",
++        "ats/api",
++        "ats/inc",
++        "ats/mcs/common/api",
++    ],
++}
+diff --git a/gsl/Android.bp b/gsl/Android.bp
+index baa484f..3994ab8 100644
+--- a/gsl/Android.bp
++++ b/gsl/Android.bp
+@@ -66,3 +66,14 @@ cc_library_shared {
+         "liblx-osal",
+     ],
+ }
++
++cc_library_headers {
++    name: "libar-gsl_headers",
++    vendor: true,
++    export_include_dirs: [
++        "api",
++        "dls_client_api",
++        "hw_rsc_api",
++        "rtc_api",
++    ],
++}

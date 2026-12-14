@@ -1,0 +1,71 @@
+diff --git a/hal/converter/Android.bp b/hal/converter/Android.bp
+index afaa66159..be94d313a 100644
+--- a/hal/converter/Android.bp
++++ b/hal/converter/Android.bp
+@@ -23,3 +23,11 @@ cc_library_shared {
+         "libstagefright_foundation",
+     ],
+ }
++
++cc_library_headers {
++    name: "libaudioplatformconverter_headers",
++    vendor: true,
++    export_include_dirs: [
++        "include",
++    ],
++}
+diff --git a/hal/core/Module.cpp b/hal/core/Module.cpp
+index 9412b8b6e..fa3376def 100644
+--- a/hal/core/Module.cpp
++++ b/hal/core/Module.cpp
+@@ -1673,4 +1673,12 @@ ndk::ScopedAStatus Module::onMasterVolumeChanged(float volume __unused) {
+     return ndk::ScopedAStatus::ok();
+ }
+ 
++
++ndk::ScopedAStatus Module::getFlushFromFrameSupport(
++        const ::aidl::android::media::audio::common::AudioPortConfig& in_config __unused,
++        ::aidl::android::media::audio::common::FlushFromFrameSupport* _aidl_return __unused) {
++    LOG(VERBOSE) << __func__ << ": not supported by the QTI core HAL";
++    return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++}
++
+ } // namespace qti::audio::core
+diff --git a/hal/core/include/qti-audio-core/Module.h b/hal/core/include/qti-audio-core/Module.h
+index f9d2ca672..d9664124f 100644
+--- a/hal/core/include/qti-audio-core/Module.h
++++ b/hal/core/include/qti-audio-core/Module.h
+@@ -28,6 +28,7 @@
+ #include <set>
+ 
+ #include <aidl/android/hardware/audio/core/BnModule.h>
++#include <aidl/android/media/audio/common/FlushFromFrameSupport.h>
+ #include <extensions/AudioExtension.h>
+ #include <qti-audio-core/ChildInterface.h>
+ #include <qti-audio-core/ModuleConfig.h>
+@@ -116,6 +117,9 @@ class Module : public ::aidl::android::hardware::audio::core::BnModule,
+     ndk::ScopedAStatus getSoundDose(
+             std::shared_ptr<::aidl::android::hardware::audio::core::sounddose::ISoundDose>*
+                     _aidl_return) override;
++    ndk::ScopedAStatus getFlushFromFrameSupport(
++            const ::aidl::android::media::audio::common::AudioPortConfig& in_config,
++            ::aidl::android::media::audio::common::FlushFromFrameSupport* _aidl_return) override;
+     ndk::ScopedAStatus generateHwAvSyncId(int32_t* _aidl_return) override;
+     ndk::ScopedAStatus getVendorParameters(
+             const std::vector<std::string>& in_ids,
+diff --git a/hal/core/include/qti-audio-core/Stream.h b/hal/core/include/qti-audio-core/Stream.h
+index 40bb69f37..52050566b 100644
+--- a/hal/core/include/qti-audio-core/Stream.h
++++ b/hal/core/include/qti-audio-core/Stream.h
+@@ -498,6 +498,11 @@ class StreamCommonDelegator : public ::aidl::android::hardware::audio::core::BnS
+         return delegate != nullptr ? delegate->addEffect(in_effect)
+                                    : ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
+     }
++    ndk::ScopedAStatus createMmapBuffer(
++            ::aidl::android::hardware::audio::core::MmapBufferDescriptor* _aidl_return) override {
++        (void)_aidl_return;
++        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++    }
+     ndk::ScopedAStatus removeEffect(
+             const std::shared_ptr<::aidl::android::hardware::audio::effect::IEffect>& in_effect)
+             override {

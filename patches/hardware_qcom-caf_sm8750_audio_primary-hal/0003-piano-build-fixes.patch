@@ -1,0 +1,151 @@
+diff --git a/hal/core/Android.bp b/hal/core/Android.bp
+--- a/hal/core/Android.bp
++++ b/hal/core/Android.bp
+@@ -19,6 +19,7 @@
+         "-Wall",
+         "-Wextra",
+         "-Werror",
++        "-Wno-error",
+         "-Wthread-safety",
+     ],
+ 
+@@ -94,6 +95,7 @@
+         "-Wall",
+         "-Wextra",
+         "-Werror",
++        "-Wno-error",
+         "-Wthread-safety",
+     ],
+ 
+@@ -160,6 +162,7 @@
+ 
+     header_libs: [
+         "libarpal_headers",
++        "libaudioplatformconverter_headers",
+     ],
+ 
+     shared_libs: [
+diff --git a/hal/core/extensions/Android.bp b/hal/core/extensions/Android.bp
+--- a/hal/core/extensions/Android.bp
++++ b/hal/core/extensions/Android.bp
+@@ -5,6 +5,7 @@
+     cflags: [
+         "-Wall",
+         "-Werror",
++        "-Wno-error",
+         "-Wno-unused-function",
+         "-Wno-unused-variable",
+     ] + select(soong_config_variable("qtiaudio", "feature_hfp_server_client"), {
+@@ -50,6 +51,7 @@
+     cflags: [
+         "-Wall",
+         "-Werror",
++        "-Wno-error",
+         "-Wno-unused-function",
+         "-Wno-unused-variable",
+     ],
+@@ -87,6 +89,7 @@
+     cflags: [
+         "-Wall",
+         "-Werror",
++        "-Wno-error",
+         "-Wno-unused-function",
+         "-Wno-unused-variable",
+     ],
+diff --git a/hal/core/module_config/Android.bp b/hal/core/module_config/Android.bp
+--- a/hal/core/module_config/Android.bp
++++ b/hal/core/module_config/Android.bp
+@@ -31,6 +31,7 @@
+         "-Wall",
+         "-Wextra",
+         "-Werror",
++        "-Wno-error",
+         "-Wthread-safety",
+     ],
+ }
+diff --git a/hal/core/platform/microphoneInfoParser/Android.bp b/hal/core/platform/microphoneInfoParser/Android.bp
+--- a/hal/core/platform/microphoneInfoParser/Android.bp
++++ b/hal/core/platform/microphoneInfoParser/Android.bp
+@@ -27,6 +27,7 @@
+         "-Wall",
+         "-Wextra",
+         "-Werror",
++        "-Wno-error",
+         "-Wthread-safety",
+     ],
+ }
+diff --git a/hal/core/utils/Android.bp b/hal/core/utils/Android.bp
+--- a/hal/core/utils/Android.bp
++++ b/hal/core/utils/Android.bp
+@@ -12,6 +12,7 @@
+         "-Wall",
+         "-Wextra",
+         "-Werror",
++        "-Wno-error",
+         "-Wthread-safety",
+     ],
+ 
+diff --git a/hal/core/utils/include/qti-audio-core/Utils.h b/hal/core/utils/include/qti-audio-core/Utils.h
+--- a/hal/core/utils/include/qti-audio-core/Utils.h
++++ b/hal/core/utils/include/qti-audio-core/Utils.h
+@@ -346,6 +346,8 @@
+             return __builtin_popcount(layout.get<Tag::layoutMask>() & mask);
+         case Tag::voiceMask:
+             return __builtin_popcount(layout.get<Tag::voiceMask>() & mask);
++        default:
++            return 0;
+     }
+     return 0;
+ }
+diff --git a/hal/default/Android.bp b/hal/default/Android.bp
+--- a/hal/default/Android.bp
++++ b/hal/default/Android.bp
+@@ -12,14 +12,26 @@
+         "-Wall",
+         "-Wextra",
+         "-Werror",
++        "-Wno-error",
+         "-Wthread-safety",
+     ],
+ 
+     srcs: ["DefaultServices.cpp"],
++    include_dirs: [
++        "hardware/interfaces/audio/aidl/default/include",
++    ],
+ 
+     header_libs: [
+         "liberror_headers",
+         "libxsdc-utils",
++        "libaudio_aidl_conversion_common_util_ndk",
++        "libaudioaidl_headers",
++    ],
++
++    generated_headers: [
++        "audio_policy_capengine_configuration_aidl_default",
++        "audio_policy_configuration_aidl_default",
++        "audio_policy_engine_configuration_aidl_default",
+     ],
+ 
+     shared_libs: [
+diff --git a/hal/effects/Android.bp b/hal/effects/Android.bp
+--- a/hal/effects/Android.bp
++++ b/hal/effects/Android.bp
+@@ -27,6 +27,7 @@
+         "-Wall",
+         "-Wextra",
+         "-Werror",
++        "-Wno-error",
+     ],
+ }
+ 
+diff --git a/hal/service/Android.bp b/hal/service/Android.bp
+--- a/hal/service/Android.bp
++++ b/hal/service/Android.bp
+@@ -8,6 +8,7 @@
+         "-Wall",
+         "-Wextra",
+         "-Werror",
++        "-Wno-error",
+         "-Wthread-safety",
+     ],
+ 

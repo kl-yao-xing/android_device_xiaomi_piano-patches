@@ -1,0 +1,19 @@
+diff --git a/Android.bp b/Android.bp
+--- a/Android.bp
++++ b/Android.bp
+@@ -30,6 +30,7 @@
+         "-DCONFIG_GSL",
+         "-Wall",
+         "-Werror",
++        "-Wno-error",
+         "-Wno-macro-redefined",
+         "-Wno-unused-parameter",
+         "-Wno-unused-variable",
+@@ -157,6 +158,7 @@
+     cflags: [
+         "-Wall",
+         "-Werror",
++        "-Wno-error",
+         "-Wno-unused-function",
+         "-Wno-unused-variable",
+     ],

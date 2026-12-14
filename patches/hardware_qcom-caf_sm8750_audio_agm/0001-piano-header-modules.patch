@@ -1,0 +1,13 @@
+diff --git a/service/Android.bp b/service/Android.bp
+index b839b2a8..ddfc250a 100644
+--- a/service/Android.bp
++++ b/service/Android.bp
+@@ -53,6 +53,8 @@ cc_library_shared {
+         "libacdb_headers",
+         "libspf-headers",
+         "libutils_headers",
++        "libar-gsl_headers",
++        "libats_headers",
+     ] + select(soong_config_variable("qtiaudio", "feature_ar_memlogger"), {
+         "true": ["libarmemlog_headers"],
+         default: [],
