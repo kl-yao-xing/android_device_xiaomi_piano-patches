@@ -126,7 +126,10 @@ def main():
         return 0
     if not os.path.exists(D8):
         # First build of a clean tree: d8 is built with the host tools.
-        log("d8 not built yet, run lunch again after the first build")
+        log("d8 not built yet, shipping stock launcher until first build completes")
+        os.makedirs(OUT_DIR, exist_ok=True)
+        shutil.copyfile(STOCK, OUT_APK)
+        return 0
     os.makedirs(OUT_DIR, exist_ok=True)
     key = digest(STOCK, JAVA, os.path.abspath(__file__))
     if os.path.exists(OUT_APK) and os.path.exists(STAMP):
