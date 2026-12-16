@@ -1,0 +1,157 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alif <alifdaniel.personalspace@gmail.com>
+Date: Thu, 17 Dec 2026 03:10:00 +0800
+Subject: [PATCH] SystemUI: Add dynamic electric glow animation on boosted volume bar
+
+Observe Settings.Global "piano_speaker_boost" in VolumeDialogSliderTrack.
+When speaker boost is active and the slider is at 100%, draw a smooth
+electric energy surge shimmer clipped to the slider's trackCornerSize,
+derived from the user's active Material You accent color so it adapts to
+any custom ROM theme or slider shape with zero overhead when inactive.
+
+Signed-off-by: Alif <alifdaniel.personalspace@gmail.com>
+---
+ .../ui/compose/VolumeDialogSliderTrack.kt     | 67 +++++++++++++++++++
+ 1 file changed, 67 insertions(+)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/volume/dialog/sliders/ui/compose/VolumeDialogSliderTrack.kt b/packages/SystemUI/src/com/android/systemui/volume/dialog/sliders/ui/compose/VolumeDialogSliderTrack.kt
+index 1111111..2222222 100644
+--- a/packages/SystemUI/src/com/android/systemui/volume/dialog/sliders/ui/compose/VolumeDialogSliderTrack.kt
++++ b/packages/SystemUI/src/com/android/systemui/volume/dialog/sliders/ui/compose/VolumeDialogSliderTrack.kt
+@@ -16,5 +16,15 @@
+ package com.android.systemui.volume.dialog.sliders.ui.compose
+ 
++import android.database.ContentObserver
++import android.os.Handler
++import android.os.Looper
++import android.provider.Settings
++import androidx.compose.animation.core.LinearEasing
++import androidx.compose.animation.core.RepeatMode
++import androidx.compose.animation.core.animateFloat
++import androidx.compose.animation.core.infiniteRepeatable
++import androidx.compose.animation.core.rememberInfiniteTransition
++import androidx.compose.animation.core.tween
+ import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.layout.BoxScope
+ import androidx.compose.foundation.layout.fillMaxSize
+@@ -28,13 +38,18 @@ import androidx.compose.material3.SliderDefaults
+ import androidx.compose.material3.SliderState
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.CompositionLocalProvider
++import androidx.compose.runtime.DisposableEffect
+ import androidx.compose.runtime.MutableState
++import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.remember
++import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.drawWithCache
++import androidx.compose.ui.geometry.Offset
+ import androidx.compose.ui.geometry.Size
+ import androidx.compose.ui.graphics.Brush
++import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.layout.Layout
+ import androidx.compose.ui.layout.Measurable
+ import androidx.compose.ui.layout.MeasurePolicy
+@@ -44,5 +59,6 @@ import androidx.compose.ui.layout.MeasureResult
+ import androidx.compose.ui.layout.MeasureScope
+ import androidx.compose.ui.layout.layoutId
++import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.platform.LocalLayoutDirection
+ import androidx.compose.ui.unit.Constraints
+ import androidx.compose.ui.unit.Dp
+@@ -71,6 +87,41 @@ fun SliderTrack(
+     gradient: GradientColors? = null,
+ ) {
+     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
++    val context = LocalContext.current
++    var speakerBoostActive by remember {
++        mutableStateOf(
++            Settings.Global.getInt(context.contentResolver, "piano_speaker_boost", 0) == 1
++        )
++    }
++    DisposableEffect(context) {
++        val observer =
++            object : ContentObserver(Handler(Looper.getMainLooper())) {
++                override fun onChange(selfChange: Boolean) {
++                    speakerBoostActive =
++                        Settings.Global.getInt(context.contentResolver, "piano_speaker_boost", 0) == 1
++                }
++            }
++        val uri = Settings.Global.getUriFor("piano_speaker_boost")
++        context.contentResolver.registerContentObserver(uri, false, observer)
++        onDispose { context.contentResolver.unregisterContentObserver(observer) }
++    }
++    val showBoostGlow = speakerBoostActive && sliderState.coercedValueAsFraction >= 0.999f
++    val boostPhase =
++        if (showBoostGlow) {
++            val transition = rememberInfiniteTransition(label = "speakerBoostGlow")
++            transition.animateFloat(
++                initialValue = -0.4f,
++                targetValue = 1.4f,
++                animationSpec =
++                    infiniteRepeatable(
++                        animation = tween(durationMillis = 1100, easing = LinearEasing),
++                        repeatMode = RepeatMode.Restart,
++                    ),
++                label = "speakerBoostPhase",
++            ).value
++        } else {
++            0f
++        }
+     val measurePolicy =
+         remember(sliderState, isRtl, isVertical, thumbTrackGapSize) {
+             TrackMeasurePolicy(
+@@ -126,7 +161,50 @@ fun SliderTrack(
+                                 }
+                             }
+                         }
++                        .thenIf(showBoostGlow) {
++                            Modifier.drawWithCache {
++                                val trackPath =
++                                    RoundedCornerShape(trackCornerSize)
++                                        .createOutline(size, layoutDirection, this)
++                                        .toPath()
++                                val accent = colors.activeTrackColor
++                                val surgeBrush =
++                                    if (isVertical) {
++                                        val y = size.height * (1f - boostPhase)
++                                        val span = size.height * 0.35f
++                                        Brush.linearGradient(
++                                            colors = listOf(
++                                                Color.Transparent,
++                                                accent.copy(alpha = 0.45f),
++                                                Color.White.copy(alpha = 0.70f),
++                                                accent.copy(alpha = 0.45f),
++                                                Color.Transparent,
++                                            ),
++                                            start = Offset(0f, y + span),
++                                            end = Offset(0f, y - span),
++                                        )
++                                    } else {
++                                        val x = size.width * boostPhase
++                                        val span = size.width * 0.35f
++                                        Brush.linearGradient(
++                                            colors = listOf(
++                                                Color.Transparent,
++                                                accent.copy(alpha = 0.45f),
++                                                Color.White.copy(alpha = 0.70f),
++                                                accent.copy(alpha = 0.45f),
++                                                Color.Transparent,
++                                            ),
++                                            start = Offset(x - span, 0f),
++                                            end = Offset(x + span, 0f),
++                                        )
++                                    }
++                                onDrawWithContent {
++                                    drawContent()
++                                    drawPath(path = trackPath, brush = surgeBrush)
++                                }
++                            }
++                        }
+                         .layoutId(Contents.Track),
+             )
+ 
+             TrackIcon(
+-- 
+2.43.0
