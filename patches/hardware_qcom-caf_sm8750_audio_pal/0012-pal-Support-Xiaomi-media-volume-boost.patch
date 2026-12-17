@@ -139,7 +139,15 @@ diff --git a/session/src/SessionAlsaCompress.cpp b/session/src/SessionAlsaCompre
 index 1111111..2222222 100644
 --- a/session/src/SessionAlsaCompress.cpp
 +++ b/session/src/SessionAlsaCompress.cpp
-@@ -2168,6 +2168,44 @@ int SessionAlsaCompress::setParameters(Stream *s __unused, int tagId, uint32_t p
+@@ -39,6 +39,7 @@
+ #include "Stream.h"
+ #include "ResourceManager.h"
+ #include "media_fmt_api.h"
++#include "apm_api.h"
+ #include "gapless_api.h"
+ #include <agm/agm_api.h>
+ #include <sstream>
+@@ -2168,6 +2169,44 @@ int SessionAlsaCompress::setParameters(Stream *s __unused, int tagId, uint32_t p
      PAL_DBG(LOG_TAG, "Enter");
  
      switch (param_id) {
